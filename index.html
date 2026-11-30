@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orexin and Alzheimer's</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4ec;
+    --ink: #22262b;
+    --muted: #5d6670;
+    --teal: #1f6f78;
+    --teal-soft: #dcebea;
+    --ember: #c8553d;
+    --card: #ffffff;
+    --line: #cfc8b8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161a1d; --ink: #eceae4; --muted: #a7afb7; --teal: #6fb8bf;
+      --teal-soft: #1f3a3d; --ember: #e7866f; --card: #1e2428; --line: #3a4248;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161a1d; --ink: #eceae4; --muted: #a7afb7; --teal: #6fb8bf;
+    --teal-soft: #1f3a3d; --ember: #e7866f; --card: #1e2428; --line: #3a4248;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, sans-serif; line-height: 1.5;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 16px 56px; }
+  header { text-align: center; }
+  .kicker { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); font-weight: 600; }
+  h1 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(30px, 5vw, 44px); margin: 8px 0; }
+  .sub { color: var(--muted); max-width: 640px; margin: 0 auto; font-size: 16px; }
+
+  /* Hub */
+  .hub { position: relative; height: 540px; margin-top: 16px; }
+  .hub svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .hub .lines path { stroke: var(--line); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+  .center {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 200px; height: 200px; border-radius: 50%;
+    background: var(--teal); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: "Fraunces", Georgia, serif; font-size: 32px; font-weight: 600;
+    box-shadow: 0 6px 18px rgba(31,111,120,.25);
+  }
+  button.center { border: 0; font: inherit; cursor: pointer; color: #fff; }
+  button.center:hover { filter: brightness(1.08); }
+  button.center:focus-visible { outline: 3px solid var(--ember); outline-offset: 4px; }
+  .center small { font-family: "Inter", sans-serif; font-size: 12px; letter-spacing: .1em; font-weight: 500; opacity: .85; margin-top: 4px; }
+
+  .bubble {
+    position: absolute; width: 180px; padding: 10px 12px;
+    background: var(--card); color: var(--ink);
+    border: 2px solid var(--teal); border-radius: 28px;
+    font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; text-align: center; line-height: 1.3;
+    transition: background .15s, color .15s, transform .15s;
+  }
+  .bubble:hover { transform: translateY(-2px); }
+  .bubble[aria-pressed="true"] { background: var(--teal); color: #fff; }
+  .bubble:focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; }
+  .bubble .hint { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .bubble[aria-pressed="true"] .hint { color: #e6f2f1; }
+  .b-mech { left: 2%; bottom: 0; }
+  .b-amy { left: calc(50% - 190px); top: 2%; }
+  .b-tau { left: calc(50% + 10px); top: 2%; }
+  .b-dora { right: 2%; bottom: 0; }
+  .b-col { left: 50%; bottom: 0; transform: translateX(-50%); }
+  .b-col:hover { transform: translate(-50%, -2px); }
+
+  /* Detail */
+  .detail {
+    margin-top: 28px; background: var(--card); border: 1.5px solid var(--teal);
+    border-radius: 16px; padding: 24px 22px;
+  }
+  .detail[hidden], .panel[hidden] { display: none; }
+  .detail h2 { font-family: "Fraunces", Georgia, serif; font-size: 24px; margin: 0 0 8px; color: var(--teal); }
+  .detail p { margin: 0 0 10px; font-size: 15px; }
+  .detail ul { margin: 0; padding-left: 20px; font-size: 15px; }
+  .detail li { margin-bottom: 6px; }
+  .chem { width: 100%; height: auto; display: block; margin-top: 14px; }
+  .chem text { font-family: "Inter", system-ui, sans-serif; fill: var(--ink); }
+  .chem .ptl { font-weight: 600; font-size: 16px; fill: var(--teal); }
+  .chem .cap { font-size: 12.5px; fill: var(--muted); }
+  .chem .lbl { font-size: 12px; fill: var(--ember); font-weight: 600; }
+  .chem .shape { fill: var(--bg); stroke: var(--teal); stroke-width: 2; }
+  .chem .icon { fill: none; stroke: var(--teal); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .chem .icon-fill { fill: var(--teal-soft); stroke: var(--teal); stroke-width: 2; }
+  .chem .link { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-linecap: round; }
+  .chem .membrane { fill: none; stroke: var(--teal); stroke-width: 4; stroke-linecap: round; }
+  .chem .dot { fill: var(--ember); }
+  .chem .lab { font-size: 13px; fill: var(--ink); }
+  .chem .rec { font-size: 14px; font-weight: 600; fill: var(--ink); }
+  .chem .dot2 { fill: var(--teal); }
+  .chem .ca { fill: var(--teal); }
+  .chem .inbox { font-size: 12px; fill: var(--ink); }
+  .chem .dash { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 5; }
+
+  /* Studies */
+  .studies { margin-top: 36px; }
+  .studies h2 { font-family: "Fraunces", Georgia, serif; font-size: 24px; margin: 0 0 12px; }
+  .study-list { min-height: 120px; }
+
+  .info { min-height: 140px; margin-top: 24px; }
+  .definition { font-size: 16px; color: var(--ink); max-width: 720px; margin: 0 auto; text-align: center; }
+  .kicker-mid { text-align: center; margin-top: 8px; }
+
+  @media (max-width: 700px) {
+    .hub { height: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 8px; }
+    .hub svg.lines { display: none; }
+    .center { position: static; transform: none; width: 170px; height: 170px; font-size: 27px; margin-bottom: 6px; }
+    .bubble { position: static; transform: none; width: 100%; max-width: 340px; }
+    .bubble:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>CADRO Category: Circadian Rhythm</h1>
+  </header>
+
+  <div class="info" id="info">
+    <p class="definition">The body's natural rhythm that is based on a 24-hour period that plays a role in dictating time(s) to be awake and times for sleep. It is regulated by plentiful amounts of hormones, signaling pathways, and areas of the brain.</p>
+  </div>
+
+  <div class="kicker kicker-mid">Biomarker</div>
+
+  <div class="hub" id="hub">
+    <svg class="lines" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M450 270 Q380 160 350 50"/>
+      <path d="M450 270 Q520 160 550 50"/>
+      <path d="M450 270 Q280 380 135 480"/>
+      <path d="M450 270 Q620 380 825 480"/>
+      <path d="M450 270 L450 450"/>
+    </svg>
+    <button class="center" data-topic="orexin" aria-pressed="false">Orexin</button>
+    <button class="bubble b-mech" data-topic="mech" aria-pressed="false">Mechanism</button>
+    <button class="bubble b-amy" data-topic="amy" aria-pressed="false">Amyloid-beta plaques</button>
+    <button class="bubble b-tau" data-topic="tau" aria-pressed="false">p-tau pathology</button>
+    <button class="bubble b-dora" data-topic="dora" aria-pressed="false">DORAs</button>
+    <button class="bubble b-col" data-topic="collection" aria-pressed="false">Collection</button>
+  </div>
+
+  <!-- Mechanism detail -->
+  <section class="detail panel" id="detail-mech" hidden>
+    <h2>Mechanism</h2>
+    
+    <svg class="chem" viewBox="0 0 1000 560" role="img" aria-label="Orexin A and B bind OX1R and OX2R, which open calcium channels and raise kinase activity, while OX1R and OX2R drive downstream effects and the brain's wake centers">
+  <title>Orexin receptor signaling</title>
+  <defs>
+    <filter id="rough3" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--teal)"/>
+    </marker>
+  </defs>
+
+  <!-- Membrane -->
+  <text class="cap" x="24" y="318">OUTSIDE</text>
+  <text class="cap" x="24" y="352">INSIDE</text>
+  <path class="membrane" d="M20 330 L700 330"/>
+
+  <!-- Receptors and Ca2+ channel pores -->
+  <g filter="url(#rough3)">
+    <rect class="icon-fill" x="195" y="240" width="130" height="90" rx="12"/>
+    <rect class="icon-fill" x="455" y="240" width="130" height="90" rx="12"/>
+    <rect class="icon-fill" x="250" y="326" width="24" height="36"/>
+    <rect class="icon-fill" x="506" y="326" width="24" height="36"/>
+  </g>
+  <text class="rec" x="260" y="262" text-anchor="middle">OX1R</text>
+  <text class="inbox" x="260" y="284" text-anchor="middle">Feeding</text>
+  <text class="inbox" x="260" y="300" text-anchor="middle">Reward</text>
+  <text class="inbox" x="260" y="316" text-anchor="middle">Emotion</text>
+  <text class="rec" x="520" y="262" text-anchor="middle">OX2R</text>
+  <text class="inbox" x="520" y="284" text-anchor="middle">Sleep/wake cycle</text>
+
+  <!-- Peptides and binding -->
+  <g filter="url(#rough3)">
+    <circle class="dot" cx="420" cy="160" r="13"/>
+    <circle class="dot2" cx="420" cy="236" r="13"/>
+    <path class="dash" d="M405 172 L260 240"/>
+    <path class="dash" d="M435 172 L520 240"/>
+    <path class="dash" d="M433 240 L455 262"/>
+  </g>
+  <text class="lab" x="420" y="134" text-anchor="middle">Orexin A</text>
+  <text class="lab" x="394" y="241" text-anchor="end">Orexin B</text>
+
+
+
+
+
+  <!-- Ca2+ entry into a kinase activity box -->
+  <text class="lab" x="160" y="296" text-anchor="end" style="fill:var(--teal)">Ca²⁺ (outside)</text>
+  <path d="M160 306 Q150 400 316 490" style="stroke:var(--teal);stroke-width:2.2;fill:none" marker-end="url(#ah)"/>
+  <g filter="url(#rough3)">
+    <rect class="icon-fill" x="320" y="466" width="220" height="50" rx="12"/>
+  </g>
+  <text class="ptl" x="430" y="496" text-anchor="middle">↑ Kinase activity</text>
+
+  <!-- Brain: sagittal view with sleep and wake centers -->
+  <g transform="translate(740 -150)">
+    <!-- Legend -->
+    <text class="lab" x="0" y="262" style="font-weight:600;fill:var(--ember)">Wake ↑</text>
+    <circle cx="6" cy="280" r="5" class="dot"/>
+    <text class="lab" x="18" y="284">Orexin neurons (lateral hypothalamus)</text>
+    <circle cx="6" cy="300" r="5" class="dot"/>
+    <text class="lab" x="18" y="304">Tuberomammillary (histamine)</text>
+    <circle cx="6" cy="320" r="5" class="dot"/>
+    <text class="lab" x="18" y="324">Locus coeruleus (noradrenaline)</text>
+    <circle cx="6" cy="340" r="5" class="dot"/>
+    <text class="lab" x="18" y="344">Dorsal raphe (serotonin)</text>
+
+    <text class="lab" x="0" y="378" style="font-weight:600;fill:#5b7fb8">Sleep ↓</text>
+    <circle cx="6" cy="396" r="5" style="fill:#5b7fb8;opacity:0.35"/>
+    <text class="lab" x="18" y="400">VLPO, preoptic area (diminished)</text>
+  </g>
+</svg>
+  </section>
+
+  <!-- Amyloid detail -->
+  <section class="detail panel" id="detail-amy" hidden>
+    <h2>Amyloid-beta plaques</h2>
+    <p>Frequent sleep disturbances and inappropriately heightened times of wakefulness have shown to correlate with the accumulation of amyloid beta protein plaques. The state of being awake promotes the production of APP protein while the state of being asleep promotes clearance of APP. It can be suggested that lack of sleep, sleep deprivation, and therefore increased wakefulness may encourage the accumulation of AB pathology.</p>
+  </section>
+
+  <!-- Tau detail -->
+  <section class="detail panel" id="detail-tau" hidden>
+    <h2>p-tau pathology</h2>
+    <p>Orexin is able to initiate the production of ptau through its excitatory signaling pathways. As mentioned earlier, orexin’s stimulation of cell membrane receptors initiates increased kinase activity, the enzyme that brings phosphate groups to tau proteins that ultimately result in accumulations of ptau. This increased activity of kinases increases the amount of ptau accumulation. Ptau accumulation has found that itself can play a role in disrupting normal sleep cycles and results in a bidirectional relationship between the two factors.</p>
+  </section>
+
+  <!-- Orexin detail -->
+  <section class="detail panel" id="detail-orexin" hidden>
+    <h2>Orexin</h2>
+    <p>Orexin is a precursor neuroprotein that is involved with exciting wake-promotion centers and inhibiting sleep-promotional centers, leading to enhanced alertness and diminished drowsiness.</p>
+    <ul>
+      <li>Increased orexin = increased wakefulness</li>
+      <li>Decreased orexin = decreased wakefulness</li>
+    </ul>
+  </section>
+
+  <!-- Collection detail -->
+  <section class="detail panel" id="detail-collection" hidden>
+    <h2>Collection</h2>
+    <p>Orexin is collected through lumbar puncture to obtain cerebral spinal fluid that undergoes radioimmunoassay to identify orexin-A levels.</p>
+    <ul>
+      <li>&gt;110pg/mL is considered orexin-deficient (consistent with narcolepsy type I)</li>
+      <li>110-200pg/mL is considered intermediate</li>
+      <li>200-650pg/mL+ is considered as normal</li>
+      <li>No definitive cut off for “elevated”</li>
+    </ul>
+    <p>When studies refer to “high levels of orexin”, it is in comparison with the rest of the other individuals of the cohort or control group. (No strictly identified upper median cut off)</p>
+  </section>
+
+  <!-- DORAs detail -->
+  <section class="detail panel" id="detail-dora" hidden>
+    <h2>DORAs</h2>
+    <p>DORA stands for Dual Orexin Receptor Antagonist and includes lemborexant, daridorexant, and suvorexant. These medications block the orexin receptors and reduces the intracellular signaling pathways that initiate orexin's wakefulness effects. It is often used for insomnia, but because of its bidirectional relationship with both amyloid-beta plaque and tau-pathology, it has been suggested to use it for Alzheimers disease. There are several studies currently in place to analyze these effects.</p>
+  </section>
+
+  <!-- Studies (intentionally blank) -->
+  <section class="studies">
+    <h2>Studies</h2>
+    <div class="study-list" id="studies">
+    <ul>
+      <li>Tests the effects of Daridorexant, a DORA, dual orexin receptor antagonist (reduces orexin), on p-tau217/np-tau217 with 50mg of med and placebo cohort.</li>
+      <li>Tests lemborexant effects on plasma pT181/T181 in 10mg cohort, 20mg cohort, and placebo cohort.</li>
+      <li>Since narcolepsy type I is the only identified disease involving orexin deficiency, this study has aimed to see if narcolepsy type I is protective against AD. 65 y/o+ diagnosed with narcolepsy type I and confirmed orexin deficiency.</li>
+    </ul>
+  </div>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('[data-topic]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var topic = btn.getAttribute('data-topic');
+        var isActive = btn.getAttribute('aria-pressed') === 'true';
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        document.querySelectorAll('.panel').forEach(function (p) { p.hidden = true; });
+        if (!isActive) {
+          btn.setAttribute('aria-pressed', 'true');
+          var panel = document.getElementById('detail-' + topic);
+          if (panel) {
+            panel.hidden = false;
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>
